@@ -255,6 +255,12 @@ public class BuildPiece
         registeredPieces.Add(this);
     }
 
+    public BuildPiece(GameObject prefab)
+    {
+        Prefab = prefab;
+        registeredPieces.Add(this);
+    }
+
     private class ConfigurationManagerAttributes
     {
         [UsedImplicitly] public int? Order;

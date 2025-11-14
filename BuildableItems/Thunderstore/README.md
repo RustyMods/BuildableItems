@@ -16,3 +16,5 @@ This patch makes **all items buildable**, similar to how feasts can be placed in
     - These are skipped to avoid NavMesh build errors.
     - Items with unreadable meshes will **not** be buildable until their import settings are updated.
 - Special cases like **Fish**, `_material` prefabs, and anything already flagged as a `Piece` are also ignored.
+- Recommended mods: [SearsCatalog](https://thunderstore.io/c/valheim/p/ComfyMods/SearsCatalog/)
+- Warning: placing items creates a new item, thus will be a new version when picked up, so will lose all the original data, that is quality, or modded custom data

@@ -26,48 +26,42 @@ namespace BuildableItems
             return true;
         }
     }
+    
+    public enum Toggle { On = 1, Off = 0 }
+    
     [BepInPlugin(ModGUID, ModName, ModVersion)]
     public class BuildableItemsPlugin : BaseUnityPlugin
     {
         internal const string ModName = "BuildableItems";
-        internal const string ModVersion = "1.0.0";
+        internal const string ModVersion = "1.0.4";
         internal const string Author = "RustyMods";
         private const string ModGUID = Author + "." + ModName;
         private static readonly string ConfigFileName = ModGUID + ".cfg";
-
-        private static readonly string ConfigFileFullPath =
-            Paths.ConfigPath + Path.DirectorySeparatorChar + ConfigFileName;
-
+        private static readonly string ConfigFileFullPath = Paths.ConfigPath + Path.DirectorySeparatorChar + ConfigFileName;
         internal static string ConnectionError = "";
         private readonly Harmony _harmony = new(ModGUID);
         public static readonly ManualLogSource BuildableItemsLogger = BepInEx.Logging.Logger.CreateLogSource(ModName);
+        private static readonly ConfigSync ConfigSync = new(ModGUID) { DisplayName = ModName, CurrentVersion = ModVersion, MinimumRequiredVersion = ModVersion };
 
-        private static readonly ConfigSync ConfigSync = new(ModGUID)
-            { DisplayName = ModName, CurrentVersion = ModVersion, MinimumRequiredVersion = ModVersion };
-
-        public enum Toggle
-        {
-            On = 1,
-            Off = 0
-        }
-
-        // private static ConfigEntry<Toggle> _serverConfigLocked = null!;
+        
+        private static ConfigEntry<Toggle> _serverConfigLocked = null!;
 
         public void Awake()
         {
-            // _serverConfigLocked = config("1 - General", "Lock Configuration", Toggle.On,
-            //     "If on, the configuration is locked and can be changed by server admins only.");
-            // _ = ConfigSync.AddLockingConfigEntry(_serverConfigLocked);
+            _serverConfigLocked = config("1 - General", "Lock Configuration", Toggle.On,
+                "If on, the configuration is locked and can be changed by server admins only.");
+            _ = ConfigSync.AddLockingConfigEntry(_serverConfigLocked);
             Assembly assembly = Assembly.GetExecutingAssembly();
             _harmony.PatchAll(assembly);
             SetupWatcher();
         }
 
+        [HarmonyPriority(Priority.First)]
         [HarmonyPatch(typeof(FejdStartup), nameof(FejdStartup.Awake))]
         private static class FejdStartup_Awake
         {
             [UsedImplicitly]
-            private static void Postfix(FejdStartup __instance)
+            private static void Prefix(FejdStartup __instance)
             {
                 ZNetScene? scene = __instance.m_objectDBPrefab.GetComponent<ZNetScene>();
                 ItemDrop? hammer = scene.m_prefabs.Find(x => x.name == "Hammer").GetComponent<ItemDrop>();
@@ -82,6 +76,7 @@ namespace BuildableItems
                     piece.m_icon = component.m_itemData.GetIcon();
                     piece.m_description = component.m_itemData.m_shared.m_description;
                     piece.m_placeEffect = workbench.m_placeEffect;
+                    
                     piece.m_category = PiecePrefabManager.GetCategory(component.m_itemData.m_shared.m_itemType.ToString());
                     piece.m_resources = new List<Piece.Requirement>()
                     {
@@ -92,7 +87,15 @@ namespace BuildableItems
                             m_recover = true
                         }
                     }.ToArray();
+
+                    WearNTear wear = prefab.AddComponent<WearNTear>();
+                    wear.m_materialType = WearNTear.MaterialType.Wood;
+                    wear.m_health = 100f;
+                    wear.m_autoCreateFragments = true;
+                    wear.enabled = false;
                     
+                    component.m_piece = piece;
+                    component.m_wnt = wear;
                     hammer.m_itemData.m_shared.m_buildPieces.m_pieces.Add(prefab);
                 }
             }
