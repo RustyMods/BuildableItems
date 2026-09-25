@@ -7,7 +7,6 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using JetBrains.Annotations;
-using PieceManager;
 using ServerSync;
 using UnityEngine;
 
@@ -33,7 +32,7 @@ namespace BuildableItems
     public class BuildableItemsPlugin : BaseUnityPlugin
     {
         internal const string ModName = "BuildableItems";
-        internal const string ModVersion = "1.0.4";
+        internal const string ModVersion = "1.0.6";
         internal const string Author = "RustyMods";
         private const string ModGUID = Author + "." + ModName;
         private static readonly string ConfigFileName = ModGUID + ".cfg";
@@ -44,13 +43,13 @@ namespace BuildableItems
         private static readonly ConfigSync ConfigSync = new(ModGUID) { DisplayName = ModName, CurrentVersion = ModVersion, MinimumRequiredVersion = ModVersion };
 
         
-        private static ConfigEntry<Toggle> _serverConfigLocked = null!;
+        // private static ConfigEntry<Toggle> _serverConfigLocked = null!;
 
         public void Awake()
         {
-            _serverConfigLocked = config("1 - General", "Lock Configuration", Toggle.On,
-                "If on, the configuration is locked and can be changed by server admins only.");
-            _ = ConfigSync.AddLockingConfigEntry(_serverConfigLocked);
+            // _serverConfigLocked = config("1 - General", "Lock Configuration", Toggle.On,
+            //     "If on, the configuration is locked and can be changed by server admins only.");
+            // _ = ConfigSync.AddLockingConfigEntry(_serverConfigLocked);
             Assembly assembly = Assembly.GetExecutingAssembly();
             _harmony.PatchAll(assembly);
             SetupWatcher();
@@ -71,13 +70,19 @@ namespace BuildableItems
                     if (prefab == null || !prefab.TryGetComponent(out ItemDrop component) ||
                         !component.m_itemData.HasIcons() || prefab.GetComponent<Piece>()
                         || prefab.GetComponent<Fish>() || prefab.name.ToLower().EndsWith("_material") || !prefab.IsMeshReadable()) continue;
+
+                    if (prefab.name.StartsWith("SP_") || prefab.name.StartsWith("FW_")) continue;
+                    
                     Piece piece = prefab.AddComponent<Piece>();
                     piece.m_name = component.m_itemData.m_shared.m_name;
                     piece.m_icon = component.m_itemData.GetIcon();
                     piece.m_description = component.m_itemData.m_shared.m_description;
                     piece.m_placeEffect = workbench.m_placeEffect;
+
+                    piece.m_category = Piece.PieceCategory.Misc;
+                    piece.m_usage = Piece.UsageTagFlags.Decor;
+                    piece.m_canBeRemoved = true;
                     
-                    piece.m_category = PiecePrefabManager.GetCategory(component.m_itemData.m_shared.m_itemType.ToString());
                     piece.m_resources = new List<Piece.Requirement>()
                     {
                         new ()
@@ -97,6 +102,7 @@ namespace BuildableItems
                     component.m_piece = piece;
                     component.m_wnt = wear;
                     hammer.m_itemData.m_shared.m_buildPieces.m_pieces.Add(prefab);
+                    
                 }
             }
         }
