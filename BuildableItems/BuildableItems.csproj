@@ -12,8 +12,8 @@
         <AssemblyName>BuildableItems</AssemblyName>
         <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
         <FileAlignment>512</FileAlignment>
-        <LangVersion>10</LangVersion>
-        <Nullable>enable</Nullable>
+        <LangVersion>12</LangVersion>
+        <Nullable>disable</Nullable>
     </PropertyGroup>
     <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
         <PlatformTarget>AnyCPU</PlatformTarget>
@@ -113,7 +113,12 @@
     <ItemGroup>
         <Compile Include="Plugin.cs"/>
         <Compile Include="Properties\AssemblyInfo.cs"/>
-        <Compile Include="VersionHandshake.cs"/>
+        <Compile Include="src\BuildItem.cs" />
+        <Compile Include="src\ConfigManager.cs" />
+        <Compile Include="src\Extensions.cs" />
+        <Compile Include="src\Patches.cs" />
+        <Compile Include="src\Placement.cs" />
+        <Compile Include="src\VersionHandshake.cs" />
     </ItemGroup>
     <ItemGroup>
         <Content Include="environment.props"/>
